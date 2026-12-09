@@ -19,6 +19,9 @@ if [ -d /usr/local/share/firmware-config/functions ]; then
     echo "Detected Extended Firmware Config UI; installing setting card..."
     cp "$ROOT_SRC/usr/local/share/firmware-config/functions/21_settings_print_preferences_lcd_awake.yaml" /usr/local/share/firmware-config/functions/
     chmod 644 /usr/local/share/firmware-config/functions/21_settings_print_preferences_lcd_awake.yaml
+    if [ -x /etc/init.d/S99firmware-config ]; then
+        /etc/init.d/S99firmware-config restart || true
+    fi
 else
     echo "Stock firmware environment detected; enabling Keep Screen Awake..."
     touch /oem/printer_data/config/extended/lcd_keep_awake.enabled

@@ -14,6 +14,17 @@ Prevents the **Snapmaker U1** touchscreen from sleeping while a print is activel
     git clone https://github.com/mastamoon/snapmaker-u1-keep-lcd-awake.git
     sh /oem/printer_data/mods/snapmaker-u1-keep-lcd-awake/install.sh
 
+## Toggling On / Off
+
+- **Extended Firmware:** Open **Firmware Config → Print Preferences → Keep Screen Awake During Print** and choose **Enabled** or **Disabled**.
+- **Stock Firmware (via SSH):** The installer enables it automatically. You can toggle it at any time without uninstalling:
+
+    # Enable
+    touch /oem/printer_data/config/extended/lcd_keep_awake.enabled
+
+    # Disable
+    rm -f /oem/printer_data/config/extended/lcd_keep_awake.enabled
+
 ## Optional: Moonraker Update Manager
 
 Add this to `/oem/printer_data/config/moonraker.conf` to update directly from Mainsail or Fluidd:
