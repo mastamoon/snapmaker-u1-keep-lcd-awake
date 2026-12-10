@@ -13,7 +13,22 @@ mkdir -p /etc/init.d \
 cp "$ROOT_SRC/etc/init.d/S99lcd-keep-awake" /etc/init.d/S99lcd-keep-awake
 cp "$ROOT_SRC/usr/local/lcd-keep-awake/lcd-keep-awake.py" /usr/local/lcd-keep-awake/lcd-keep-awake.py
 
-chmod 755 /etc/init.d/S99lcd-keep-awake /usr/local/lcd-keep-awake/lcd-keep-awake.py
+if [ ! -f /usr/local/lcd-keep-awake/release_info.json ]; then
+    cat << 'RINFO' > /usr/local/lcd-keep-awake/release_info.json
+{
+  "project_name": "snapmaker-u1-keep-lcd-awake",
+  "project_owner": "mastamoon",
+  "version": "v1.0.0"
+}
+RINFO
+fi
+
+chmod 755 /usr/local/lcd-keep-awake /etc/init.d/S99lcd-keep-awake /usr/local/lcd-keep-awake/lcd-keep-awake.py
+chmod 644 /usr/local/lcd-keep-awake/release_info.json
+
+if id lava >/dev/null 2>&1; then
+    chown -R lava:lava /usr/local/lcd-keep-awake
+fi
 
 if [ -d /usr/local/share/firmware-config/functions ]; then
     echo "Detected Extended Firmware Config UI; installing setting card..."
@@ -26,6 +41,24 @@ else
     echo "Stock firmware environment detected; enabling Keep Screen Awake..."
     touch /oem/printer_data/config/extended/lcd_keep_awake.enabled
     chmod 644 /oem/printer_data/config/extended/lcd_keep_awake.enabled
+fi
+
+if [ -f /oem/printer_data/config/moonraker.conf ]; then
+    grep -q '^\[update_manager\]' /oem/printer_data/config/moonraker.conf || cat << 'MRBASE' >> /oem/printer_data/config/moonraker.conf
+
+[update_manager]
+enable_system_updates: False
+MRBASE
+    grep -q '^\[update_manager lcd_keep_awake\]' /oem/printer_data/config/moonraker.conf || cat << 'MRMOD' >> /oem/printer_data/config/moonraker.conf
+
+[update_manager lcd_keep_awake]
+type: zip
+channel: stable
+repo: mastamoon/snapmaker-u1-keep-lcd-awake
+path: /usr/local/lcd-keep-awake
+is_system_service: False
+MRMOD
+    for s in /etc/init.d/*moonraker*; do [ -x "$s" ] && "$s" restart || true; done
 fi
 
 /etc/init.d/S99lcd-keep-awake restart
