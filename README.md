@@ -9,34 +9,44 @@ Prevents the **Snapmaker U1** touchscreen from sleeping while a print is activel
 
 ## Installation (via SSH)
 
-    mkdir -p /oem/printer_data/mods
-    cd /oem/printer_data/mods
-    git clone https://github.com/mastamoon/snapmaker-u1-keep-lcd-awake.git
-    sh /oem/printer_data/mods/snapmaker-u1-keep-lcd-awake/install.sh
+```sh
+mkdir -p /oem/printer_data/mods
+cd /oem/printer_data/mods
+git clone https://github.com/mastamoon/snapmaker-u1-keep-lcd-awake.git
+sh /oem/printer_data/mods/snapmaker-u1-keep-lcd-awake/install.sh
+```
 
 ## Toggling On / Off
 
 - **Extended Firmware:** Open **Firmware Config → Print Preferences → Keep Screen Awake During Print** and choose **Enabled** or **Disabled**.
 - **Stock Firmware (via SSH):** The installer enables it automatically. You can toggle it at any time without uninstalling:
 
-    # Enable
-    touch /oem/printer_data/config/extended/lcd_keep_awake.enabled
+```sh
+# Enable
+touch /oem/printer_data/config/extended/lcd_keep_awake.enabled
 
-    # Disable
-    rm -f /oem/printer_data/config/extended/lcd_keep_awake.enabled
+# Disable
+rm -f /oem/printer_data/config/extended/lcd_keep_awake.enabled
+```
 
-## Optional: Moonraker Update Manager
+## Moonraker Update Manager
 
-Add this to `/oem/printer_data/config/moonraker.conf` to update directly from Mainsail or Fluidd:
+`install.sh` automatically registers `lcd_keep_awake` in `/oem/printer_data/config/moonraker.conf` using Moonraker's `zip` updater so you can install future releases directly from **Machine → Update Manager** in Mainsail or Fluidd:
 
-    [update_manager lcd_keep_awake]
-    type: git_repo
-    path: /oem/printer_data/mods/snapmaker-u1-keep-lcd-awake
-    origin: https://github.com/mastamoon/snapmaker-u1-keep-lcd-awake.git
-    primary_branch: main
-    install_script: install.sh
-    managed_services: lcd-keep-awake
+```ini
+[update_manager]
+enable_system_updates: False
+
+[update_manager lcd_keep_awake]
+type: zip
+channel: stable
+repo: mastamoon/snapmaker-u1-keep-lcd-awake
+path: /usr/local/lcd-keep-awake
+is_system_service: False
+```
 
 ## Uninstall
 
-    sh /oem/printer_data/mods/snapmaker-u1-keep-lcd-awake/uninstall.sh
+```sh
+sh /oem/printer_data/mods/snapmaker-u1-keep-lcd-awake/uninstall.sh
+```
