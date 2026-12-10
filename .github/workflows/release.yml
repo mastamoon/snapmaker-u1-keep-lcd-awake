@@ -18,6 +18,13 @@ jobs:
       - name: Package Moonraker zip
         run: |
           chmod +x root/usr/local/lcd-keep-awake/lcd-keep-awake.py
+          cat << EOF > root/usr/local/lcd-keep-awake/release_info.json
+          {
+            "project_name": "snapmaker-u1-keep-lcd-awake",
+            "project_owner": "mastamoon",
+            "version": "${{ github.ref_name }}"
+          }
+          EOF
           (cd root/usr/local/lcd-keep-awake && zip -r ../../../../lcd-keep-awake.zip .)
 
       - name: Create GitHub Release
