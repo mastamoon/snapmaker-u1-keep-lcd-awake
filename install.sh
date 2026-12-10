@@ -7,13 +7,13 @@ ROOT_SRC="$SCRIPT_DIR/root"
 echo "Installing Snapmaker U1 Keep LCD Awake..."
 
 mkdir -p /etc/init.d \
-         /usr/local/sbin \
+         /usr/local/lcd-keep-awake \
          /oem/printer_data/config/extended
 
 cp "$ROOT_SRC/etc/init.d/S99lcd-keep-awake" /etc/init.d/S99lcd-keep-awake
-cp "$ROOT_SRC/usr/local/sbin/lcd-keep-awake.py" /usr/local/sbin/lcd-keep-awake.py
+cp "$ROOT_SRC/usr/local/lcd-keep-awake/lcd-keep-awake.py" /usr/local/lcd-keep-awake/lcd-keep-awake.py
 
-chmod 755 /etc/init.d/S99lcd-keep-awake /usr/local/sbin/lcd-keep-awake.py
+chmod 755 /etc/init.d/S99lcd-keep-awake /usr/local/lcd-keep-awake/lcd-keep-awake.py
 
 if [ -d /usr/local/share/firmware-config/functions ]; then
     echo "Detected Extended Firmware Config UI; installing setting card..."

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 NAME="lcd-keep-awake"
-DAEMON="/usr/local/sbin/lcd-keep-awake.py"
+DAEMON="/usr/local/lcd-keep-awake/lcd-keep-awake.py"
 PIDFILE="/var/run/$NAME.pid"
 
 start() {
