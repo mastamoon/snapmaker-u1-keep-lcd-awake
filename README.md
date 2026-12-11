@@ -12,7 +12,9 @@ Prevents the **Snapmaker U1** touchscreen from sleeping while a print is activel
 ```sh
 mkdir -p /oem/printer_data/mods
 cd /oem/printer_data/mods
-git clone https://github.com/mastamoon/snapmaker-u1-keep-lcd-awake.git
+rm -rf snapmaker-u1-keep-lcd-awake && mkdir -p snapmaker-u1-keep-lcd-awake && \
+curl -fsSL https://github.com/mastamoon/snapmaker-u1-keep-lcd-awake/archive/refs/heads/main.tar.gz | \
+tar -xz --strip-components=1 -C snapmaker-u1-keep-lcd-awake
 sh /oem/printer_data/mods/snapmaker-u1-keep-lcd-awake/install.sh
 ```
 
