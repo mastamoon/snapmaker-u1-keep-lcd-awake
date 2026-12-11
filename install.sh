@@ -37,6 +37,8 @@ chmod 644 /usr/local/lcd-keep-awake/release_info.json
 
 if id lava >/dev/null 2>&1; then
     chown -R lava:lava /usr/local/lcd-keep-awake
+    chgrp lava /usr/local
+    chmod 775 /usr/local
 fi
 
 if [ -d /usr/local/share/firmware-config/functions ]; then
