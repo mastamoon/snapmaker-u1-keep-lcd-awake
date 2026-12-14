@@ -4,6 +4,11 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_SRC="$SCRIPT_DIR/root"
 
+if command -v curl >/dev/null 2>&1 && curl -fsS "http://127.0.0.1:7125/printer/objects/query?print_stats" 2>/dev/null | grep -q '"state": *"printing"'; then
+    echo "Error: A print is currently in progress. Please wait until it finishes." >&2
+    exit 1
+fi
+
 echo "Installing Snapmaker U1 Keep LCD Awake..."
 
 mkdir -p /etc/init.d \
@@ -35,11 +40,7 @@ fi
 chmod 755 /usr/local/lcd-keep-awake /etc/init.d/S99lcd-keep-awake /usr/local/lcd-keep-awake/lcd-keep-awake.py
 chmod 644 /usr/local/lcd-keep-awake/release_info.json
 
-if id lava >/dev/null 2>&1; then
-    chown -R lava:lava /usr/local/lcd-keep-awake
-    chgrp lava /usr/local
-    chmod 775 /usr/local
-fi
+chown -hR root:root /usr/local/lcd-keep-awake 2>/dev/null || true
 
 if [ -d /usr/local/share/firmware-config/functions ]; then
     echo "Detected Extended Firmware Config UI; installing setting card..."
@@ -54,7 +55,18 @@ else
     chmod 644 /oem/printer_data/config/extended/lcd_keep_awake.enabled
 fi
 
-if [ -f /oem/printer_data/config/moonraker.conf ]; then
+if [ -d /oem/printer_data/config/extended/moonraker ]; then
+    cat << 'MRMOD' > /oem/printer_data/config/extended/moonraker/lcd_keep_awake.cfg
+[update_manager lcd_keep_awake]
+type: zip
+channel: stable
+repo: mastamoon/snapmaker-u1-keep-lcd-awake
+path: /usr/local/lcd-keep-awake
+is_system_service: False
+MRMOD
+    chmod 644 /oem/printer_data/config/extended/moonraker/lcd_keep_awake.cfg
+    for s in /etc/init.d/*moonraker*; do [ -x "$s" ] && "$s" restart || true; done
+elif [ -f /oem/printer_data/config/moonraker.conf ]; then
     grep -q '^\[update_manager\]' /oem/printer_data/config/moonraker.conf || cat << 'MRBASE' >> /oem/printer_data/config/moonraker.conf
 
 [update_manager]
