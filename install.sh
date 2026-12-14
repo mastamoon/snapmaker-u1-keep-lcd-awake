@@ -56,6 +56,7 @@ else
 fi
 
 if [ -d /oem/printer_data/config/extended/moonraker ]; then
+    if ! grep -rq '^\[update_manager lcd_keep_awake\]' /oem/printer_data/config/extended/moonraker/ 2>/dev/null; then
     cat << 'MRMOD' > /oem/printer_data/config/extended/moonraker/lcd_keep_awake.cfg
 [update_manager lcd_keep_awake]
 type: zip
@@ -64,7 +65,8 @@ repo: mastamoon/snapmaker-u1-keep-lcd-awake
 path: /usr/local/lcd-keep-awake
 is_system_service: False
 MRMOD
-    chmod 644 /oem/printer_data/config/extended/moonraker/lcd_keep_awake.cfg
+        chmod 644 /oem/printer_data/config/extended/moonraker/lcd_keep_awake.cfg
+    fi
     for s in /etc/init.d/*moonraker*; do [ -x "$s" ] && "$s" restart || true; done
 elif [ -f /oem/printer_data/config/moonraker.conf ]; then
     grep -q '^\[update_manager\]' /oem/printer_data/config/moonraker.conf || cat << 'MRBASE' >> /oem/printer_data/config/moonraker.conf
